@@ -1,0 +1,21 @@
+name: Build Hey Jarvis
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack
+        run: unzip -o hey-jarvis.zip
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 zip
+      - name: Build
+        run: sh build.sh
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ github.run_number }}" out/HeyJarvis.apk --title "Hey Jarvis ${{ github.run_number }}" --notes "Download HeyJarvis.apk"
